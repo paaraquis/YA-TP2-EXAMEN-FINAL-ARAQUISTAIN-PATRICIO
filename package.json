@@ -1,7 +1,7 @@
 {
-  "name": "ya-tp2-examen-final-araquistain-patricio",
+  "name": "examen-drones",
   "version": "1.0.0",
-  "description": "",
+  "description": "API REST de monitoreo de drones y zonas restringidas",
   "type": "module",
   "main": "index.js",
   "scripts": {
