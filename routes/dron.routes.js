@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import { validate } from '../middlewares/validate.js';
-import { idParamSchema } from '../schemas/common.schema.js';
-import { itemSchema } from '../schemas/item.schema.js';
+import { dronSchema } from '../schemas/dron.schema.js';
 
-export const makeItemRouter = ({ itemController }) => {
+const noGuardado = (req, res) => res.status(400).json({ guardado: false });
+
+export const makeDronRouter = ({ dronController }) => {
   const router = Router();
-  router.get('/', itemController.listar);
-  router.get('/:id', validate({ params: idParamSchema }), itemController.obtener);
-  router.post('/', validate({ body: itemSchema }), itemController.crear);
-  router.put('/:id', validate({ params: idParamSchema, body: itemSchema }), itemController.reemplazar);
+
+  router.post('/', validate({ body: dronSchema }, noGuardado), dronController.registrar);
+  router.get('/', dronController.listar);
+
   return router;
 };

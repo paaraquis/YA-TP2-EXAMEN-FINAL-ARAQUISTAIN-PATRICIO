@@ -1,16 +1,19 @@
 import { Router } from 'express';
-import { ItemMemoryDao } from '../dao/item.memory.dao.js';
-import { makeItemUseCases } from '../usecases/item.usecases.js';
-import { makeItemController } from '../controllers/item.controller.js';
-import { makeItemRouter } from '../routes/item.routes.js';
+import { DronMemoryDao } from '../dao/dron.memory.dao.js';
+import { ZonaMemoryDao } from '../dao/zona.memory.dao.js';
+import { makeDronUseCases } from '../usecases/dron.usecases.js';
+import { makeDronController } from '../controllers/dron.controller.js';
+import { makeDronRouter } from '../routes/dron.routes.js';
 
 export const makeContainer = () => {
-  const itemDao = new ItemMemoryDao();
-  const itemUseCases = makeItemUseCases({ itemDao });
-  const itemController = makeItemController({ itemUseCases });
+  const dronDao = new DronMemoryDao();
+  const zonaDao = new ZonaMemoryDao();
+
+  const dronUseCases = makeDronUseCases({ dronDao, zonaDao });
+  const dronController = makeDronController({ dronUseCases });
 
   const router = Router();
-  router.get('/', (req, res) => res.status(200).json({ nombre: 'API del examen', recursos: ['/items'] }));
-  router.use('/items', makeItemRouter({ itemController }));
+  router.use('/drones', makeDronRouter({ dronController }));
+
   return router;
 };

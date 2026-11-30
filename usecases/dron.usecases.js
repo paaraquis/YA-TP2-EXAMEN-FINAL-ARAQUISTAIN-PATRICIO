@@ -1,19 +1,15 @@
-import { AppError } from '../errors/AppError.js';
-import { crearItem } from '../models/item.model.js';
+import { crearDron, buscarAlerta } from '../models/dron.model.js';
 
-export const makeItemUseCases = ({ itemDao }) => {
-  const obtenerOFallar = async (id) => {
-    const item = await itemDao.getById(id);
-    if (!item) throw AppError.notFound(`Item ${id} no encontrado`);
-    return item;
-  };
-  return {
-    listar: () => itemDao.getAll(),
-    obtener: (id) => obtenerOFallar(id),
-    crear: (data) => itemDao.create(crearItem(data)),
-    reemplazar: async (id, data) => {
-      await obtenerOFallar(id);
-      return itemDao.update(id, crearItem(data));
-    },
-  };
-};
+export const makeDronUseCases = ({ dronDao, zonaDao }) => ({
+  registrar: async (datos) => {
+    const dron = crearDron(datos, new Date().toISOString());
+    await dronDao.guardar(dron);
+
+    const zonas = await zonaDao.listar();
+    const alerta = buscarAlerta(dron, zonas);
+
+    return { guardado: true, alerta };
+  },
+
+  listar: async () => dronDao.listar(),
+});
