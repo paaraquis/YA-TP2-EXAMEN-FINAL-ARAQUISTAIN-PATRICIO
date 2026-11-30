@@ -1,0 +1,67 @@
+@base = http://localhost:3000
+
+### 1. Dron fuera de toda zona: 201 { "guardado": true, "alerta": null }
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN001", "latitud": -34.5, "longitud": -58.3, "altura": 45 }
+
+### 2. Dron sobre el Helipuerto a 45 m: 201 alerta Z01, distanciaGPS 0, altura 45
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN105", "latitud": -34.6037, "longitud": -58.3816, "altura": 45 }
+
+### 3. Mismo id, ahora a 150 m (no es menor a 150): 201 alerta null (actualiza el dron)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN105", "latitud": -34.6037, "longitud": -58.3816, "altura": 150 }
+
+### 4. A unos 55 m del Hospital, altura 50 (menor a 100): 201 alerta Z02, distanciaGPS ~55
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN777", "latitud": -34.6065, "longitud": -58.385, "altura": 50 }
+
+### 5. Sobre la Central eléctrica pero a 200 m de altura (supera 120): 201 alerta null
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN300", "latitud": -34.6095, "longitud": -58.392, "altura": 200 }
+
+### 6. id inválido (5 caracteres): 400 { "guardado": false }
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN10", "latitud": -34.6037, "longitud": -58.3816, "altura": 45 }
+
+### 7. id con símbolo: 400 { "guardado": false }
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN-05", "latitud": -34.6037, "longitud": -58.3816, "altura": 45 }
+
+### 8. latitud como texto: 400 { "guardado": false }
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN106", "latitud": "-34.6037", "longitud": -58.3816, "altura": 45 }
+
+### 9. altura negativa: 400 { "guardado": false }
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN107", "latitud": -34.6037, "longitud": -58.3816, "altura": -1 }
+
+### 10. Falta longitud: 400 { "guardado": false }
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN108", "latitud": -34.6037, "altura": 45 }
+
+### 11. Listar drones: 200 con DRN001, DRN105 (altura 150), DRN777 y DRN300; ningún inválido
+GET {{base}}/drones
+
+### 12. Ruta inexistente: 404 { "errorMsg": "..." }
+GET {{base}}/nada
