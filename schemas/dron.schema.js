@@ -1,5 +1,8 @@
 import { z } from 'zod';
-export const itemSchema = z.object({
-  nombre: z.string().trim().min(2).max(50),
-  descripcion: z.string().trim().max(200).optional(),
+
+export const dronSchema = z.object({
+  id: z.string().regex(/^[A-Za-z0-9]{6}$/),
+  latitud: z.number(),
+  longitud: z.number(),
+  altura: z.number().min(0),
 });
